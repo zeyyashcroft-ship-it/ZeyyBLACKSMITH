@@ -1,7 +1,5 @@
-name: Build ElderGard
+name: Build
 on: [push, workflow_dispatch]
-permissions:
-  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,14 +11,13 @@ jobs:
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.1.0'
-      - run: unzip -o '*.zip'
-      - run: gradle build -x test
-        working-directory: ElderGard
+          gradle-version: '9.2.1'
+      - name: Build
+        run: |
+          [ -f settings.gradle.kts ] || [ -f ElderGard/settings.gradle.kts ] || unzip -o '*.zip'
+          [ -f settings.gradle.kts ] || cd ElderGard
+          gradle build -x test
       - uses: actions/upload-artifact@v4
         with:
-          name: jar-eldergard
-          path: ElderGard/*/build/libs/*.jar
-      - run: gh release create "build-${{ github.run_number }}-${{ github.run_attempt }}" ElderGard/*/build/libs/*.jar --title "Build ${{ github.run_number }}" --notes "JAR ElderGard"
-        env:
-          GH_TOKEN: ${{ github.token }}
+          name: plugin
+          path: '**/build/libs/*.jar'
