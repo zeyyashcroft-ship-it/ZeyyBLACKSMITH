@@ -9,7 +9,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '25' }
-      - run: mvn -B package
-      - run: gh release create build-${{ github.run_number }} target/*.jar --title "Build ${{ github.run_number }}" --notes "Build otomatis"
+      - name: Build
+        run: |
+          zip=$(ls *.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$zip" ]; then unzip -oq "$zip"; fi
+          pom=$(find . -name pom.xml | head -1)
+          if [ -z "$pom" ]; then echo "pom.xml tidak ditemukan"; ls -R; exit 1; fi
+          mvn -B -f "$pom" package
+          mkdir out && cp "$(dirname "$pom")"/target/*.jar out/
+      - name: Release
+        run: gh release create build-${{ github.run_number }} out/*.jar --title "Build ${{ github.run_number }}" --notes "Build otomatis"
         env:
           GH_TOKEN: ${{ github.token }}
