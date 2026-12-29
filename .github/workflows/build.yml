@@ -16,4 +16,8 @@ jobs:
         working-directory: ElderGard
       - run: gh release create "build-${{ github.run_number }}" ElderGard/*/build/libs/*.jar --title "Build ${{ github.run_number }}" --notes "JAR ElderGard"
         env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+        name: jar-eldergard
+        path: ElderGard/*/build/libs/*.jar  GH_TOKEN: ${{ github.token }}
+        
